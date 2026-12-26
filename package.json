@@ -1,7 +1,7 @@
 {
     "name": "hdd-notifier",
     "private": true,
-    "version": "0.2.2",
+    "version": "0.3.0",
     "type": "module",
     "scripts": {
         "dev": "vite",
@@ -9,13 +9,16 @@
         "tauri": "tauri"
     },
     "dependencies": {
+        "@fontsource/poppins": "^5",
         "@tauri-apps/api": "^2",
         "@tauri-apps/plugin-autostart": "^2",
         "@tauri-apps/plugin-dialog": "^2",
         "@tauri-apps/plugin-http": "^2",
         "@tauri-apps/plugin-notification": "^2",
         "@tauri-apps/plugin-opener": "^2",
+        "@tauri-apps/plugin-process": "^2",
         "@tauri-apps/plugin-store": "^2",
+        "@tauri-apps/plugin-updater": "^2",
         "socket.io-client": "^4.8.1"
     },
     "devDependencies": {

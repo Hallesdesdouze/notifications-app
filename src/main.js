@@ -1,5 +1,15 @@
+// Police du site (Poppins), embarquée dans l'appli : fonctionne aussi hors ligne
+import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/poppins/700.css";
 import { io } from "socket.io-client";
 import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
+// Le CHANGELOG.md du dépôt, embarqué tel quel dans l'appli au moment du build
+import changelogMarkdown from "../CHANGELOG.md?raw";
 import { emitTo, listen } from "@tauri-apps/api/event";
 // fetch côté Rust : pas de CORS entre l'app (tauri.localhost) et le site
 import { fetch } from "@tauri-apps/plugin-http";
@@ -23,6 +33,9 @@ const LINK_NETWORK_ERRORS_BEFORE_WARNING = 3;
 
 const HISTORY_RETENTION_MS = 10 * 24 * 60 * 60 * 1000; // 10 jours (purge du fichier côté Rust)
 
+// Bannière affichée si le profil n'en a pas (ou si /api/desktop/me ne la renvoie pas)
+const DEFAULT_BANNER_PATH = "/images/profils/banners/10.jpg";
+
 const DEFAULT_SOUND_URL = "/sounds/notification.ogg";
 const SOUND_MIN_INTERVAL_MS = 800; // pas de rafale de sons
 
@@ -39,6 +52,19 @@ const DEFAULT_PREFS = {
 
 const $ = (id) => document.getElementById(id);
 
+const svg = (paths) => `<svg viewBox="0 0 24 24">${paths}</svg>`;
+
+const ICONS = {
+    volume: svg('<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>'),
+    muted: svg('<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>'),
+    success: svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+    info: svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+    warning: svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+    error: svg('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'),
+};
+
+const NOTIFICATION_TYPES = ["success", "info", "warning", "error"];
+
 const els = {
     screens: {
         loading: $("screen-loading"),
@@ -47,6 +73,18 @@ const els = {
         connected: $("screen-connected"),
     },
     btnMute: $("btn-mute"),
+    btnVersion: $("btn-version"),
+    updateBanner: $("update-banner"),
+    updateVersion: $("update-version"),
+    updateStatus: $("update-status"),
+    updateProgress: $("update-progress"),
+    updateProgressBar: $("update-progress-bar"),
+    btnUpdateNotes: $("btn-update-notes"),
+    btnUpdateInstall: $("btn-update-install"),
+    btnCheckUpdate: $("btn-check-update"),
+    updateCheckStatus: $("update-check-status"),
+    changelogModal: $("changelog-modal"),
+    changelogBody: $("changelog-body"),
 
     loginError: $("login-error"),
     btnLink: $("btn-link"),
@@ -55,14 +93,12 @@ const els = {
     btnReopen: $("btn-reopen"),
     btnCancel: $("btn-cancel"),
 
-    tabs: [...document.querySelectorAll(".tab")],
-    panels: {
-        home: $("tab-home"),
-        history: $("tab-history"),
-        settings: $("tab-settings"),
-    },
-
     avatar: $("user-avatar"),
+    banner: $("user-banner"),
+    avatarDot: $("avatar-dot"),
+    statToday: $("stat-today"),
+    statWeek: $("stat-week"),
+    feedCount: $("feed-count"),
     userName: $("user-name"),
     statusDot: $("status-dot"),
     statusText: $("status-text"),
@@ -93,7 +129,6 @@ let prefs = structuredClone(DEFAULT_PREFS);
 let socket = null;
 let pollTimer = null;
 let siteVisible = false; // un onglet du site est affiché à l'écran : son toast suffit
-let currentTab = "home";
 let historyItems = [];
 let customSoundUrl = null;
 let lastSoundAt = 0;
@@ -128,10 +163,14 @@ function showScreen(name) {
     Object.entries(els.screens).forEach(([key, el]) => {
         el.classList.toggle("hidden", key !== name);
     });
+
+    // « Déconnecter » est dans la barre du haut : seulement une fois connecté
+    els.btnLogout.classList.toggle("hidden", name !== "connected");
 }
 
 function setStatus(state) {
     els.statusDot.className = `dot ${state}`;
+    els.avatarDot.className = `avatar-dot ${state}`;
     els.statusText.textContent = {
         online: "Connecté, en écoute",
         offline: "Hors ligne, reconnexion…",
@@ -139,14 +178,246 @@ function setStatus(state) {
     }[state];
 }
 
-function showTab(name) {
-    currentTab = name;
-    els.tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
-    Object.entries(els.panels).forEach(([key, panel]) => {
-        panel.classList.toggle("hidden", key !== name);
-    });
+/* ================= Version et changelog ================= */
 
-    if (name === "history") renderHistory();
+const CHANGELOG_KINDS = {
+    "ajouté": "added",
+    "modifié": "changed",
+    "corrigé": "fixed",
+    "supprimé": "removed",
+};
+
+let appVersion = null;
+
+function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;",
+    })[c]);
+}
+
+/** Markdown en ligne : liens réduits à leur texte, **gras** et `code` */
+function inlineMarkdown(text) {
+    return escapeHtml(text)
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function formatChangelogDate(value) {
+    const date = new Date(`${value}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/** Convertit le CHANGELOG.md (format Keep a Changelog) en HTML pour la modale */
+function renderChangelog(markdown) {
+    const out = [];
+    let started = false;
+    let listDepth = 0;
+
+    const closeLists = (depth = 0) => {
+        while (listDepth > depth) {
+            out.push("</ul>");
+            listDepth -= 1;
+        }
+    };
+
+    for (const line of markdown.replace(/\r/g, "").split("\n")) {
+        // ## [0.3.0] - 2026-12-26
+        if (line.startsWith("## ")) {
+            closeLists();
+            if (started) out.push("</section>");
+            started = true;
+
+            const match = line.slice(3).trim().match(/^\[?([^\]\s]+)\]?(?:\s*-\s*(.+))?$/);
+            const version = match ? match[1] : line.slice(3).trim();
+            const date = match?.[2] ? formatChangelogDate(match[2].trim()) : "";
+            const current = version === appVersion;
+
+            out.push(`<section class="cl-version${current ? " current" : ""}">`);
+            out.push(`<div class="cl-head"><span class="cl-tag">v${escapeHtml(version)}</span>`);
+            if (current) out.push(`<span class="cl-current">Version installée</span>`);
+            if (date) out.push(`<span class="cl-date">${escapeHtml(date)}</span>`);
+            out.push("</div>");
+            continue;
+        }
+
+        if (!started) continue;
+
+        // Séparateurs et références de liens en bas du fichier
+        if (line.trim() === "---" || /^\[[^\]]+\]:/.test(line)) {
+            closeLists();
+            continue;
+        }
+
+        if (line.startsWith("### ")) {
+            closeLists();
+            const title = line.slice(4).trim();
+            const kind = CHANGELOG_KINDS[title.toLowerCase()] ?? "other";
+            out.push(`<h4 class="cl-kind cl-${kind}">${escapeHtml(title)}</h4>`);
+            continue;
+        }
+
+        const item = line.match(/^(\s*)- (.*)$/);
+        if (item) {
+            const depth = Math.floor(item[1].length / 2) + 1;
+            while (listDepth < depth) {
+                out.push("<ul>");
+                listDepth += 1;
+            }
+            closeLists(depth);
+            out.push(`<li>${inlineMarkdown(item[2])}</li>`);
+            continue;
+        }
+
+        if (line.trim() === "") continue;
+
+        closeLists();
+        out.push(`<p>${inlineMarkdown(line.trim())}</p>`);
+    }
+
+    closeLists();
+    if (started) out.push("</section>");
+
+    return out.join("");
+}
+
+async function initVersion() {
+    try {
+        appVersion = await getVersion();
+    } catch {
+        appVersion = null;
+    }
+
+    els.btnVersion.textContent = appVersion ? `v${appVersion}` : "Changelog";
+
+    // Point vert tant que les nouveautés de cette version n'ont pas été ouvertes
+    const lastSeen = await store.get("lastSeenVersion");
+    els.btnVersion.classList.toggle("has-new", Boolean(appVersion) && lastSeen !== appVersion);
+}
+
+async function openChangelog() {
+    els.changelogBody.innerHTML = renderChangelog(changelogMarkdown);
+    els.changelogModal.classList.remove("hidden");
+    els.changelogBody.scrollTop = 0;
+
+    if (appVersion) {
+        els.btnVersion.classList.remove("has-new");
+        await store.set("lastSeenVersion", appVersion);
+    }
+}
+
+function closeChangelog() {
+    els.changelogModal.classList.add("hidden");
+}
+
+/* ================= Mises à jour automatiques ================= */
+
+const RELEASES_URL = "https://github.com/Hallesdesdouze/notifications-app/releases";
+const UPDATE_FIRST_CHECK_DELAY_MS = 5 * 1000;
+const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // toutes les 6 heures
+
+let pendingUpdate = null;
+let updating = false;
+
+function setCheckStatus(text) {
+    els.updateCheckStatus.textContent = text;
+}
+
+/** Lit le latest.json de la dernière release GitHub et affiche le bandeau si une version plus récente existe */
+async function checkForUpdate({ manual = false } = {}) {
+    if (updating) return;
+
+    if (manual) {
+        els.btnCheckUpdate.disabled = true;
+        setCheckStatus("Recherche en cours…");
+    }
+
+    try {
+        const update = await check();
+
+        if (!update) {
+            pendingUpdate = null;
+            els.updateBanner.classList.add("hidden");
+            els.btnVersion.classList.remove("has-update");
+            if (manual) setCheckStatus(`Vous avez la dernière version${appVersion ? ` (v${appVersion})` : ""}.`);
+            return;
+        }
+
+        pendingUpdate = update;
+        els.updateVersion.textContent = `v${update.version}`;
+        els.updateBanner.classList.remove("hidden");
+        els.btnVersion.classList.add("has-update");
+        setCheckStatus(`La version v${update.version} est disponible.`);
+
+        // Une seule notification par nouvelle version, même si l'appli reste dans la zone de notification
+        const notified = await store.get("updateNotifiedVersion");
+        if (notified !== update.version) {
+            await store.set("updateNotifiedVersion", update.version);
+            displayNotification({
+                title: "Mise à jour disponible",
+                message: `La version v${update.version} de l'application est prête. Ouvrez l'application pour l'installer en un clic.`,
+                url: null,
+                type: "info",
+            });
+        }
+    } catch (err) {
+        console.error("Vérification des mises à jour impossible", err);
+        if (manual) setCheckStatus("Impossible de vérifier les mises à jour pour le moment.");
+    } finally {
+        els.btnCheckUpdate.disabled = false;
+    }
+}
+
+/** Télécharge la mise à jour signée, l'installe, puis redémarre l'appli */
+async function installUpdate() {
+    if (!pendingUpdate || updating) return;
+
+    updating = true;
+    els.btnUpdateInstall.disabled = true;
+    els.btnUpdateNotes.disabled = true;
+    els.updateProgress.classList.remove("hidden");
+    els.updateProgressBar.style.width = "0%";
+
+    let downloaded = 0;
+    let total = 0;
+
+    try {
+        await pendingUpdate.downloadAndInstall((event) => {
+            if (event.event === "Started") {
+                total = event.data.contentLength ?? 0;
+                els.updateStatus.textContent = "Téléchargement…";
+            } else if (event.event === "Progress") {
+                downloaded += event.data.chunkLength;
+                if (total > 0) {
+                    const percent = Math.min(100, Math.round((downloaded / total) * 100));
+                    els.updateProgressBar.style.width = `${percent}%`;
+                    els.updateStatus.textContent = `Téléchargement… ${percent} %`;
+                }
+            } else if (event.event === "Finished") {
+                els.updateProgressBar.style.width = "100%";
+                els.updateStatus.textContent = "Installation… l'application va redémarrer.";
+            }
+        });
+
+        await relaunch();
+    } catch (err) {
+        console.error("Mise à jour impossible", err);
+        updating = false;
+        els.btnUpdateInstall.disabled = false;
+        els.btnUpdateNotes.disabled = false;
+        els.updateProgress.classList.add("hidden");
+        els.updateStatus.textContent = "La mise à jour a échoué. Réessayez, ou téléchargez-la depuis GitHub.";
+    }
+}
+
+function openUpdateNotes() {
+    const version = pendingUpdate?.version;
+    openUrl(version ? `${RELEASES_URL}/tag/v${version}` : RELEASES_URL);
 }
 
 /* ================= Préférences ================= */
@@ -185,7 +456,7 @@ function applyPrefsToUi() {
     els.soundVolumeValue.textContent = `${prefs.sound.volume} %`;
     els.soundMuted.checked = prefs.sound.muted;
 
-    els.btnMute.textContent = prefs.sound.muted ? "🔇" : "🔊";
+    els.btnMute.innerHTML = prefs.sound.muted ? ICONS.muted : ICONS.volume;
     els.btnMute.title = prefs.sound.muted ? "Réactiver le son" : "Couper le son";
     els.btnMute.classList.toggle("muted-on", prefs.sound.muted);
 }
@@ -296,22 +567,85 @@ async function loadHistory() {
     renderHistory();
 }
 
+function timeAgo(timestamp) {
+    const minutes = Math.floor((Date.now() - timestamp) / 60000);
+
+    if (minutes < 1) return "À l'instant";
+    if (minutes < 60) return `Il y a ${minutes} minute${minutes > 1 ? "s" : ""}`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24 && isSameDay(new Date(timestamp), new Date())) {
+        return `Il y a ${hours} heure${hours > 1 ? "s" : ""}`;
+    }
+
+    return `À ${new Date(timestamp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+function renderStats() {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+    els.statToday.textContent = String(historyItems.filter((item) => item.at >= startOfToday).length);
+    els.statWeek.textContent = String(historyItems.filter((item) => item.at >= weekAgo).length);
+    els.feedCount.textContent = String(historyItems.length);
+}
+
+function buildFeedItem(item) {
+    const type = NOTIFICATION_TYPES.includes(item.type) ? item.type : "info";
+
+    const row = document.createElement("div");
+    row.className = `feed-item type-${type}`;
+
+    const icon = document.createElement("span");
+    icon.className = "feed-icon";
+    icon.innerHTML = ICONS[type];
+
+    const body = document.createElement("div");
+    body.className = "feed-body";
+
+    const meta = document.createElement("span");
+    meta.className = "feed-meta";
+    meta.textContent = item.title || "Halles des Douze";
+
+    // textContent uniquement : le message n'est jamais interprété comme du HTML
+    const message = document.createElement("span");
+    message.className = "feed-msg";
+    message.textContent = item.message;
+
+    const time = document.createElement("span");
+    time.className = "feed-time";
+    time.textContent = timeAgo(item.at);
+
+    body.append(meta, message, time);
+    row.append(icon, body);
+
+    if (item.url) {
+        row.classList.add("clickable");
+        row.title = "Ouvrir sur le site";
+        row.onclick = () => openUrl(absoluteUrl(item.url));
+    }
+
+    return row;
+}
+
 function renderHistory() {
     const cutoff = Date.now() - HISTORY_RETENTION_MS;
     historyItems = historyItems.filter((item) => item.at >= cutoff);
 
     const total = historyItems.length;
     els.historyCount.textContent = total === 0
-        ? ""
+        ? "Conservées 10 jours sur ce PC"
         : `${total} notification${total > 1 ? "s" : ""} sur 10 jours`;
     els.btnClearHistory.disabled = total === 0;
 
+    renderStats();
     els.history.replaceChildren();
 
     if (total === 0) {
         const empty = document.createElement("p");
-        empty.className = "empty";
-        empty.textContent = "Aucune notification reçue pour le moment.";
+        empty.className = "feed-empty";
+        empty.textContent = "Aucune notification reçue pour le moment. Elles apparaîtront ici dès leur arrivée.";
         els.history.appendChild(empty);
         return;
     }
@@ -325,50 +659,16 @@ function renderHistory() {
     }
 
     for (const items of groups.values()) {
-        const section = document.createElement("section");
-        section.className = "day";
+        const day = document.createElement("div");
+        day.className = "feed-day";
+        day.textContent = dayLabel(items[0].at);
 
-        const heading = document.createElement("h3");
-        heading.textContent = dayLabel(items[0].at);
         const count = document.createElement("span");
         count.textContent = String(items.length);
-        heading.appendChild(count);
+        day.appendChild(count);
 
-        const list = document.createElement("ul");
-
-        for (const item of items) {
-            const li = document.createElement("li");
-
-            const time = document.createElement("time");
-            time.textContent = new Date(item.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-
-            const body = document.createElement("div");
-
-            if (item.title) {
-                const title = document.createElement("span");
-                title.className = "entry-title";
-                title.textContent = item.title;
-                body.appendChild(title);
-            }
-
-            const message = document.createElement("span");
-            message.className = "entry-message";
-            message.textContent = item.message;
-            body.appendChild(message);
-
-            li.append(time, body);
-
-            if (item.url) {
-                li.classList.add("clickable");
-                li.title = "Ouvrir sur le site";
-                li.onclick = () => openUrl(absoluteUrl(item.url));
-            }
-
-            list.appendChild(li);
-        }
-
-        section.append(heading, list);
-        els.history.appendChild(section);
+        els.history.appendChild(day);
+        items.forEach((item) => els.history.appendChild(buildFeedItem(item)));
     }
 }
 
@@ -425,9 +725,7 @@ function handleNotification(payload) {
     // L'historique garde tout, même quand le site s'en charge
     historyItems.unshift(entry);
     invoke("history_add", { entry }).catch((err) => console.error("history_add", err));
-    if (currentTab === "history" && !els.screens.connected.classList.contains("hidden")) {
-        renderHistory();
-    }
+    renderHistory();
 
     // Un onglet du site est affiché à l'écran : il montre déjà son toast.
     // Sinon (site fermé, réduit ou dans un autre onglet), c'est l'appli qui notifie.
@@ -437,14 +735,26 @@ function handleNotification(payload) {
 }
 
 function sendTestNotification() {
+    const type = NOTIFICATION_TYPES[Math.floor(Math.random() * NOTIFICATION_TYPES.length)];
+
     playSound({ force: true });
     displayNotification({
         title: "Halles des Douze",
         message: prefs.mode === "custom"
-            ? "Notification de test : voici où elles s'afficheront."
-            : "Notification de test.",
+            ? `Notification de test (${type}) : voici où elles s'afficheront.`
+            : `Notification de test (${type}).`,
         url: null,
-        type: "success",
+        type,
+    });
+}
+
+/** Fenêtre fermée avec la croix : on prévient que l'appli continue de tourner */
+function notifyStillRunning() {
+    displayNotification({
+        title: "Halles des Douze tourne toujours",
+        message: "L'application est réduite dans la zone de notification, près de l'horloge. Faites un clic droit sur son icône puis « Quitter » pour la fermer.",
+        url: null,
+        type: "info",
     });
 }
 
@@ -564,13 +874,30 @@ async function logout({ revoke = true, message = null } = {}) {
 async function showConnected(user) {
     els.userName.textContent = user?.username ?? "";
     els.avatar.src = absoluteUrl(user?.avatar ?? "/images/no-avatar.png");
+    setBanner(user?.banner);
     setStatus("connecting");
     showScreen("connected");
-    showTab("home");
+    renderHistory();
 
     if (prefs.mode === "windows") {
         await ensureWindowsPermission();
     }
+}
+
+/** Bannière du profil ; repli sur la bannière par défaut, puis sur un dégradé si rien ne charge */
+function setBanner(banner) {
+    const fallback = absoluteUrl(DEFAULT_BANNER_PATH);
+    const src = banner ? absoluteUrl(banner) : fallback;
+
+    els.banner.style.display = "";
+    els.banner.onerror = () => {
+        if (els.banner.src !== fallback) {
+            els.banner.src = fallback;
+        } else {
+            els.banner.style.display = "none";
+        }
+    };
+    els.banner.src = src;
 }
 
 function setSiteVisible(visible) {
@@ -640,10 +967,21 @@ function bindUi() {
     els.btnTest.onclick = sendTestNotification;
     els.btnClearHistory.onclick = clearHistory;
     els.btnMute.onclick = () => setMuted(!prefs.sound.muted);
+    els.btnVersion.onclick = openChangelog;
+    els.btnUpdateInstall.onclick = installUpdate;
+    els.btnUpdateNotes.onclick = openUpdateNotes;
+    els.btnCheckUpdate.onclick = () => checkForUpdate({ manual: true });
 
-    els.tabs.forEach((tab) => {
-        tab.onclick = () => showTab(tab.dataset.tab);
+    els.changelogModal.querySelectorAll("[data-close]").forEach((el) => {
+        el.onclick = closeChangelog;
     });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !els.changelogModal.classList.contains("hidden")) {
+            closeChangelog();
+        }
+    });
+
 
     els.autostart.onchange = async () => {
         try {
@@ -701,6 +1039,9 @@ function bindUi() {
 
     // Clic sur « Couper le son » dans le menu de l'icône
     listen("tray:mute-toggle", () => setMuted(!prefs.sound.muted));
+
+    // Croix de la fenêtre : l'appli est réduite, pas quittée
+    listen("app:hidden", notifyStillRunning);
 }
 
 /* ================= Démarrage ================= */
@@ -714,7 +1055,15 @@ async function init() {
     await loadCustomSound();
 
     bindUi();
+    initVersion();
     loadHistory();
+
+    // Rafraîchit les « Il y a X minutes » du flux
+    setInterval(renderHistory, 60 * 1000);
+
+    // Mises à jour : un premier contrôle peu après le démarrage, puis toutes les 6 heures
+    setTimeout(checkForUpdate, UPDATE_FIRST_CHECK_DELAY_MS);
+    setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL_MS);
 
     els.autostart.checked = await isEnabled().catch(() => false);
 

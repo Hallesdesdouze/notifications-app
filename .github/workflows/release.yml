@@ -54,6 +54,9 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signature des mises à jour automatiques (clé générée avec `npx tauri signer generate`)
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Halles des Douze ${{ github.ref_name }}"
@@ -69,6 +72,8 @@ jobs:
             - provenance : `gh attestation verify <fichier>.exe --repo ${{ github.repository }}`
           releaseDraft: true
           prerelease: false
+          # latest.json : fichier lu par l'appli pour savoir si une mise à jour existe
+          includeUpdaterJson: true
 
       - name: Attestation de provenance
         uses: actions/attest-build-provenance@v2

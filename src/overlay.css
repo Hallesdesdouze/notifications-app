@@ -1,10 +1,12 @@
+/* Overlay des notifications : même thème que l'appli et le site (slate sombre + lime, Poppins) */
+
 html,
 body {
     margin: 0;
     padding: 0;
     background: transparent;
     overflow: hidden;
-    font-family: "Segoe UI", system-ui, sans-serif;
+    font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
     user-select: none;
 }
 
@@ -21,11 +23,13 @@ body {
     position: relative;
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 12px 34px 14px 12px;
-    border-radius: 10px;
-    border-left: 3px solid #84cc16;
-    background: rgba(17, 24, 39, 0.95);
+    gap: 11px;
+    padding: 12px 34px 15px 12px;
+    border: none;
+    border-radius: 12px;
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--accent, #9ae600) 14%, transparent), transparent 55%),
+        rgba(15, 23, 43, 0.97);
     color: #f1f5f9;
     overflow: hidden;
     cursor: pointer;
@@ -46,34 +50,21 @@ body[data-corner$="left"] .card.leaving {
 }
 
 .card:hover {
-    background: rgba(30, 41, 59, 0.97);
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--accent, #9ae600) 20%, transparent), transparent 55%),
+        rgba(29, 41, 61, 0.98);
 }
 
-.card.type-success { --accent: #84cc16; }
-.card.type-info    { --accent: #38bdf8; }
-.card.type-warning { --accent: #f59e0b; }
-.card.type-error   { --accent: #ef4444; }
-
-.card {
-    border-left-color: var(--accent, #84cc16);
-}
-
-.progress {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    transform-origin: left;
-    animation: progress var(--duration, 6s) linear forwards;
-    background: var(--accent, #84cc16);
-    opacity: 0.75;
-}
+/* Couleur d'accent par type : halo, titre et barre de progression */
+.card.type-success { --accent: #9ae600; }
+.card.type-info    { --accent: #00bcff; }
+.card.type-warning { --accent: #ffb900; }
+.card.type-error   { --accent: #ff6467; }
 
 .logo {
     flex: none;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
 }
 
 .logo img {
@@ -91,14 +82,15 @@ body[data-corner$="left"] .card.leaving {
 
 .title {
     margin-bottom: 2px;
+    color: var(--accent, #9ae600);
     font-size: 12px;
     font-weight: 600;
-    color: #a3e635;
 }
 
 .message {
-    font-size: 13px;
-    line-height: 1.35;
+    color: #cad5e2;
+    font-size: 12.5px;
+    line-height: 1.4;
     overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-line-clamp: 4;
@@ -113,9 +105,9 @@ body[data-corner$="left"] .card.leaving {
     width: 22px;
     height: 22px;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     background: transparent;
-    color: #94a3b8;
+    color: #90a1b9;
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
@@ -124,6 +116,19 @@ body[data-corner$="left"] .card.leaving {
 .close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
+}
+
+/* Barre de temps restant : se met en pause au survol */
+.progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--accent, #9ae600);
+    opacity: 0.8;
+    transform-origin: left;
+    animation: progress var(--duration, 6s) linear forwards;
 }
 
 .card:hover .progress {

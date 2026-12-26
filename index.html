@@ -7,143 +7,270 @@
     <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-    <main id="app">
-        <header class="header">
-            <div class="logo">
-                <img src="/src/logo.png" alt="Halles des Douze">
-            </div>
-            <div class="header-text">
-                <h1>Halles des Douze - Notifications</h1>
-                <p class="subtitle">Notifications de bureau</p>
-            </div>
-            <button id="btn-mute" class="icon-btn" type="button" title="Couper le son">🔊</button>
+    <div id="app">
+        <!-- ================= Barre du haut (comme le site) ================= -->
+        <header class="topbar">
+            <img class="wordmark" src="/src/logo-wordmark.svg" alt="Halles des Douze" draggable="false" />
+            <span class="topbar-chip">Notifications</span>
+            <button id="btn-version" class="version-chip" type="button" title="Voir les nouveautés">v…</button>
+            <span class="topbar-spacer"></span>
+            <button id="btn-mute" class="icon-btn" type="button" title="Couper le son"></button>
+            <button id="btn-logout" class="logout-btn hidden" type="button" title="Déconnecter cet appareil">
+                <svg viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>
+                Déconnecter
+            </button>
         </header>
 
         <!-- ================= Chargement ================= -->
-        <section id="screen-loading" class="screen">
-            <p class="muted">Chargement…</p>
+        <section id="screen-loading" class="screen screen-auth">
+            <p class="auth-muted">Chargement…</p>
         </section>
 
         <!-- ================= Connexion ================= -->
-        <section id="screen-login" class="screen hidden">
-            <p>Connectez cette application à votre compte pour recevoir vos notifications, même navigateur fermé.</p>
-            <p id="login-error" class="error hidden"></p>
-            <button id="btn-link" class="btn primary">Se connecter avec le site</button>
-        </section>
-
-        <!-- ================= Liaison en cours ================= -->
-        <section id="screen-linking" class="screen hidden">
-            <p>Une page s'est ouverte dans votre navigateur. Vérifiez que le code est identique, puis cliquez sur <strong>Autoriser</strong>.</p>
-            <div id="link-code" class="code">---</div>
-            <p id="link-status" class="muted small">En attente de validation…</p>
-            <div class="row">
-                <button id="btn-reopen" class="btn">Rouvrir la page</button>
-                <button id="btn-cancel" class="btn ghost">Annuler</button>
+        <section id="screen-login" class="screen screen-auth hidden">
+            <div class="auth-card">
+                <p class="auth-kicker">Bienvenue sur</p>
+                <h1 class="auth-title">l'appli de bureau</h1>
+                <p class="auth-text">
+                    Recevez vos notifications Halles des Douze directement sur votre PC, même navigateur fermé.
+                </p>
+                <p id="login-error" class="error hidden"></p>
+                <button id="btn-link" class="btn primary big" type="button">
+                    Se connecter avec le site
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                </button>
+                <div class="auth-chips">
+                    <span><b>Overlay</b> façon Steam</span>
+                    <span><b>Son</b> personnalisable</span>
+                    <span><b>10 jours</b> d'historique</span>
+                </div>
             </div>
         </section>
 
-        <!-- ================= Connecté ================= -->
-        <section id="screen-connected" class="screen hidden">
-            <nav class="tabs">
-                <button class="tab active" data-tab="home" type="button">Accueil</button>
-                <button class="tab" data-tab="history" type="button">Historique</button>
-                <button class="tab" data-tab="settings" type="button">Paramètres</button>
-            </nav>
+        <!-- ================= Liaison en cours ================= -->
+        <section id="screen-linking" class="screen screen-auth hidden">
+            <div class="auth-card">
+                <p class="auth-kicker">Connexion en cours</p>
+                <p class="auth-text">
+                    Une page s'est ouverte dans votre navigateur. Vérifiez que le code est identique,
+                    puis cliquez sur <b>Autoriser</b>.
+                </p>
+                <div id="link-code" class="code">---</div>
+                <p id="link-status" class="auth-muted">En attente de validation…</p>
+                <div class="row">
+                    <button id="btn-reopen" class="btn dark" type="button">Rouvrir la page</button>
+                    <button id="btn-cancel" class="btn ghost-dark" type="button">Annuler</button>
+                </div>
+            </div>
+        </section>
 
-            <!-- ----- Accueil ----- -->
-            <div id="tab-home" class="panel">
-                <div class="user">
-                    <img id="user-avatar" alt="" />
-                    <div>
-                        <div id="user-name" class="user-name"></div>
-                        <div class="status">
-                            <span id="status-dot" class="dot"></span>
-                            <span id="status-text">Connexion…</span>
+        <!-- ================= Connecté : une seule page ================= -->
+        <section id="screen-connected" class="screen screen-main hidden">
+            <!-- ----- Colonne de gauche : flux des notifications (comme « Dernières commandes ») ----- -->
+            <aside class="feed">
+                <div class="feed-head">
+                    <span class="feed-live-dot"></span>
+                    <b id="feed-count">0</b>
+                    <span>reçues</span>
+                    <span class="feed-live">10 J</span>
+                </div>
+                <p class="feed-title">Dernières notifications</p>
+                <div id="history" class="feed-list"></div>
+                <div class="feed-foot">
+                    <span id="history-count"></span>
+                    <button id="btn-clear-history" class="feed-clear" type="button">Vider</button>
+                </div>
+            </aside>
+
+            <!-- ----- Contenu ----- -->
+            <main class="content">
+                <!-- Bandeau profil -->
+                <div class="profile">
+                    <div class="banner">
+                        <img id="user-banner" class="banner-img" src="https://www.halles-des-douze.fr/images/profils/banners/10.jpg" alt="" draggable="false" />
+                        <div class="banner-pills">
+                            <span class="pill">
+                                <span id="status-dot" class="dot"></span>
+                                <span id="status-text">Connexion…</span>
+                            </span>
                         </div>
                     </div>
+
+                    <div class="identity">
+                        <div class="avatar-wrap">
+                            <img id="user-avatar" alt="" />
+                            <span id="avatar-dot" class="avatar-dot"></span>
+                        </div>
+                        <div class="identity-name">
+                            <div id="user-name" class="user-name"></div>
+                            <div class="user-role">
+                                <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg>
+                                Appareil connecté
+                            </div>
+                        </div>
+                        <div class="identity-stat">
+                            <span class="label">Aujourd'hui</span>
+                            <b id="stat-today">0</b>
+                        </div>
+                        <div class="identity-stat">
+                            <span class="label">7 derniers jours</span>
+                            <b id="stat-week">0</b>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mise à jour disponible -->
+                <div id="update-banner" class="update-banner hidden">
+                    <span class="update-icon"><svg viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg></span>
+                    <div class="update-text">
+                        <b>Nouvelle version <span id="update-version"></span> disponible</b>
+                        <span id="update-status">Installation en un clic, l'application redémarre toute seule.</span>
+                        <span id="update-progress" class="update-progress hidden"><span id="update-progress-bar"></span></span>
+                    </div>
+                    <button id="btn-update-notes" class="btn ghost-dark small" type="button">Nouveautés</button>
+                    <button id="btn-update-install" class="btn primary small" type="button">Mettre à jour</button>
                 </div>
 
                 <p id="site-open-hint" class="hint hidden">
                     Le site est affiché à l'écran : il vous notifie lui-même, l'application reste silencieuse.
                 </p>
 
-                <label class="toggle">
-                    <input type="checkbox" id="opt-autostart" />
-                    <span>Lancer au démarrage de Windows</span>
-                </label>
+                <div class="bento">
+                    <!-- Type de notification -->
+                    <section class="card area-type">
+                        <header class="card-head">
+                            <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg></span>
+                            <div>
+                                <span class="label">Affichage</span>
+                                <h2>Type de notification</h2>
+                            </div>
+                        </header>
+                        <div class="options">
+                            <label class="option">
+                                <input type="radio" name="mode" value="custom" />
+                                <span class="option-title">Personnalisée</span>
+                                <span class="option-desc">Par-dessus tout, comme Steam</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="mode" value="windows" />
+                                <span class="option-title">Windows</span>
+                                <span class="option-desc">Notification système</span>
+                            </label>
+                        </div>
+                    </section>
 
-                <button id="btn-test" class="btn">Envoyer une notification de test</button>
+                    <!-- Emplacement -->
+                    <section id="corner-group" class="card area-corner">
+                        <header class="card-head">
+                            <span class="card-icon"><svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg></span>
+                            <div>
+                                <span class="label">Overlay</span>
+                                <h2>Emplacement à l'écran</h2>
+                            </div>
+                        </header>
+                        <div class="screen-preview">
+                            <button class="corner-btn" data-corner="top-left" type="button" title="En haut à gauche"></button>
+                            <button class="corner-btn" data-corner="top-right" type="button" title="En haut à droite"></button>
+                            <button class="corner-btn" data-corner="bottom-left" type="button" title="En bas à gauche"></button>
+                            <button class="corner-btn" data-corner="bottom-right" type="button" title="En bas à droite"></button>
+                        </div>
+                    </section>
 
-                <button id="btn-logout" class="btn ghost danger push-bottom">Déconnecter cet appareil</button>
-            </div>
+                    <!-- Son -->
+                    <section class="card area-sound">
+                        <header class="card-head">
+                            <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg></span>
+                            <div>
+                                <span class="label">Audio</span>
+                                <h2>Son de notification</h2>
+                            </div>
+                        </header>
 
-            <!-- ----- Historique ----- -->
-            <div id="tab-history" class="panel hidden">
-                <div class="panel-head">
-                    <span id="history-count" class="muted small"></span>
-                    <button id="btn-clear-history" class="btn small ghost danger">Vider</button>
+                        <div class="sound-grid">
+                        <div class="sound-col">
+                        <div class="options">
+                            <label class="option">
+                                <input type="radio" name="sound-source" value="default" />
+                                <span class="option-title">Par défaut</span>
+                                <span class="option-desc">Le carillon de l'appli</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="sound-source" value="custom" />
+                                <span class="option-title">Mon fichier</span>
+                                <span class="option-desc" id="sound-file-name">aucun</span>
+                            </label>
+                        </div>
+
+                        <button id="btn-choose-sound" class="btn light small" type="button">Choisir un fichier .ogg ou .wav…</button>
+                        <p id="sound-error" class="error hidden"></p>
+                        </div>
+
+                        <div class="sound-col">
+                        <div class="volume">
+                            <span class="label">Volume</span>
+                            <input type="range" id="sound-volume" min="0" max="100" step="5" />
+                            <span id="sound-volume-value" class="volume-value">60 %</span>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox" id="sound-muted" />
+                            <span class="switch-track"></span>
+                            <span>Couper le son</span>
+                        </label>
+
+                        <p id="windows-sound-hint" class="hint hidden">
+                            En mode Windows, le système peut jouer son propre son en plus. Pour le désactiver :
+                            Paramètres Windows → Système → Notifications → Halles des Douze → « Émettre un son ».
+                        </p>
+                        </div>
+                        </div>
+                    </section>
+
+                    <!-- Application -->
+                    <section class="card area-app">
+                        <header class="card-head">
+                            <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></svg></span>
+                            <div>
+                                <span class="label">Application</span>
+                                <h2>Démarrage et tests</h2>
+                            </div>
+                        </header>
+
+                        <label class="switch">
+                            <input type="checkbox" id="opt-autostart" />
+                            <span class="switch-track"></span>
+                            <span>Lancer au démarrage de Windows</span>
+                        </label>
+
+                        <button id="btn-test" class="btn primary" type="button">Envoyer une notification de test</button>
+
+                        <div class="update-check">
+                            <button id="btn-check-update" class="btn light small" type="button">Rechercher une mise à jour</button>
+                            <span id="update-check-status" class="update-check-status"></span>
+                        </div>
+                    </section>
                 </div>
-                <div id="history" class="history"></div>
-                <p class="muted small">Les notifications reçues sont conservées 10 jours sur cet ordinateur.</p>
-            </div>
-
-            <!-- ----- Paramètres ----- -->
-            <div id="tab-settings" class="panel hidden">
-                <fieldset class="group">
-                    <legend>Type de notification</legend>
-                    <label class="radio">
-                        <input type="radio" name="mode" value="custom" />
-                        <span><strong>Personnalisée</strong> : s'affiche par-dessus tout, comme Steam</span>
-                    </label>
-                    <label class="radio">
-                        <input type="radio" name="mode" value="windows" />
-                        <span><strong>Windows</strong> : notification système classique</span>
-                    </label>
-                </fieldset>
-
-                <fieldset id="corner-group" class="group">
-                    <legend>Emplacement à l'écran</legend>
-                    <div class="screen-preview">
-                        <button class="corner-btn" data-corner="top-left" type="button" title="En haut à gauche"></button>
-                        <button class="corner-btn" data-corner="top-right" type="button" title="En haut à droite"></button>
-                        <button class="corner-btn" data-corner="bottom-left" type="button" title="En bas à gauche"></button>
-                        <button class="corner-btn" data-corner="bottom-right" type="button" title="En bas à droite"></button>
-                    </div>
-                </fieldset>
-
-                <fieldset class="group">
-                    <legend>Son</legend>
-
-                    <label class="radio">
-                        <input type="radio" name="sound-source" value="default" />
-                        <span>Son par défaut</span>
-                    </label>
-                    <label class="radio">
-                        <input type="radio" name="sound-source" value="custom" />
-                        <span>Mon fichier : <em id="sound-file-name">aucun</em></span>
-                    </label>
-                    <button id="btn-choose-sound" class="btn small" type="button">Choisir un fichier .ogg ou .wav…</button>
-                    <p id="sound-error" class="error hidden"></p>
-
-                    <div class="volume">
-                        <span>Volume</span>
-                        <input type="range" id="sound-volume" min="0" max="100" step="5" />
-                        <span id="sound-volume-value" class="volume-value">60 %</span>
-                    </div>
-
-                    <label class="toggle">
-                        <input type="checkbox" id="sound-muted" />
-                        <span>Couper le son</span>
-                    </label>
-
-                    <p id="windows-sound-hint" class="hint hidden">
-                        En mode Windows, le système peut jouer son propre son en plus. Pour le désactiver :
-                        Paramètres Windows → Système → Notifications → Halles des Douze → « Émettre un son ».
-                    </p>
-                </fieldset>
-            </div>
+            </main>
         </section>
-    </main>
+
+        <!-- ================= Changelog (modale) ================= -->
+        <div id="changelog-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
+            <div class="modal-backdrop" data-close></div>
+            <div class="modal-panel">
+                <header class="modal-head">
+                    <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /></svg></span>
+                    <div>
+                        <span class="label">Nouveautés</span>
+                        <h2 id="changelog-title">Changelog</h2>
+                    </div>
+                    <button class="modal-close" type="button" title="Fermer" data-close>
+                        <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                    </button>
+                </header>
+                <div id="changelog-body" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
 </body>

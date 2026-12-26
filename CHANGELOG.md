@@ -6,6 +6,50 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 
 ---
 
+## [0.3.0] - 2026-12-26
+
+### Ajouté
+
+- **Nouvelle interface sur une seule page**, dans l'esprit du site :
+  - à gauche, le flux des notifications groupé par jour, avec une icône par type et l'heure relative (« Il y a 3 minutes ») ;
+  - un bandeau profil avec votre avatar, votre bannière et le nombre de notifications reçues aujourd'hui et sur 7 jours ;
+  - les réglages en cartes, disposées en grille.
+- **Numéro de version** dans la barre du haut : un clic ouvre ce **changelog** directement dans l'application. Un point vert signale une version pas encore consultée.
+- **Notification à la fermeture** : fermer la fenêtre avec la croix rappelle que l'application tourne toujours dans la zone de notification.
+- Bouton **Déconnecter** dans la barre du haut.
+- Logo et police (Poppins) du site.
+- La notification de test tire un type au hasard pour prévisualiser chaque couleur.
+- **Mises à jour automatiques** : l'application vérifie les nouvelles versions sur GitHub au démarrage puis toutes les 6 heures. Un bandeau propose de l'installer en un clic, avec une barre de progression, puis l'application redémarre toute seule. Un bouton permet aussi de lancer la recherche à la main.
+
+### Modifié
+
+- Les notifications personnalisées n'ont plus de bordure colorée : le type reste visible par le halo, la couleur du titre et la barre de progression.
+- Textes plus petits dans toute l'application.
+- Barres de défilement fines et vertes.
+- Fenêtre agrandie (920 × 640) et redimensionnable.
+
+---
+
+## [0.2.2] - 2026-12-26
+
+### Corrigé
+
+- L'overlay pouvait passer derrière d'autres fenêtres « toujours au premier plan ». Il se replace désormais au premier plan à chaque notification, et se réaffiche s'il avait été réduit.
+
+### Modifié
+
+- **Priorité à l'application** : dès qu'elle est connectée, c'est elle qui notifie sur le PC, même si le site est ouvert en arrière-plan. Le navigateur (Edge) n'affiche plus de notification en double. Elle ne reste silencieuse que si un onglet du site est affiché à l'écran.
+
+---
+
+## [0.2.1]
+
+### Corrigé
+
+- Le lien de connexion ouvert pendant la liaison du compte n'était pas le bon.
+
+---
+
 ## [0.2.0] - 2026-11-20
 
 ### Ajouté
@@ -69,6 +113,9 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 - Installeur Windows (NSIS) compilé par GitHub Actions, avec empreintes SHA-256 et attestation de provenance.
 - Message « Impossible de joindre le serveur » pendant la liaison si le site ne répond pas, au lieu d'une attente sans fin.
 
+[0.3.0]: ../../compare/v0.2.2...v0.3.0
+[0.2.2]: ../../compare/v0.2.1...v0.2.2
+[0.2.1]: ../../compare/v0.2.0...v0.2.1
 [0.2.0]: ../../compare/v0.1.4...v0.2.0
 [0.1.4]: ../../compare/v0.1.3...v0.1.4
 [0.1.3]: ../../releases/tag/v0.1.3

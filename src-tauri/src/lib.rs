@@ -308,6 +308,9 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::default().build())
+        // Mises à jour automatiques depuis les releases GitHub, puis redémarrage de l'appli
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
@@ -395,6 +398,8 @@ pub fn run() {
                 // La croix cache la fenêtre principale ; l'overlay ne se ferme jamais
                 if window.label() == "main" {
                     let _ = window.hide();
+                    // L'interface affiche une notification « l'appli tourne toujours »
+                    let _ = window.app_handle().emit_to("main", "app:hidden", ());
                 }
             }
         })
