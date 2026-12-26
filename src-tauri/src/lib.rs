@@ -275,6 +275,20 @@ fn overlay_layout(app: AppHandle, corner: String, width: f64, height: f64) -> Re
         .set_position(PhysicalPosition::new(x, y))
         .map_err(|e| e.to_string())?;
     window.set_ignore_cursor_events(false).map_err(|e| e.to_string())?;
+
+    // L'overlay a pu être réduit ou masqué (Win+D, changement d'écran…)
+    if window.is_minimized().unwrap_or(false) {
+        let _ = window.unminimize();
+    }
+    if !window.is_visible().unwrap_or(true) {
+        let _ = window.show();
+    }
+
+    // Ré-applique « toujours au premier plan » à chaque notification.
+    // Windows range les fenêtres « au premier plan » entre elles : la dernière à
+    // l'avoir demandé passe devant. Repasser par false puis true remet l'overlay
+    // au sommet de ce groupe, devant les fenêtres qui l'ont demandé après lui.
+    let _ = window.set_always_on_top(false);
     window.set_always_on_top(true).map_err(|e| e.to_string())?;
 
     Ok(())

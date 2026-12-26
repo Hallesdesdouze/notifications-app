@@ -92,7 +92,7 @@ let store = null;
 let prefs = structuredClone(DEFAULT_PREFS);
 let socket = null;
 let pollTimer = null;
-let siteOpen = false; // site ouvert dans un navigateur (même réduit) : c'est lui qui notifie
+let siteVisible = false; // un onglet du site est affiché à l'écran : son toast suffit
 let currentTab = "home";
 let historyItems = [];
 let customSoundUrl = null;
@@ -429,8 +429,9 @@ function handleNotification(payload) {
         renderHistory();
     }
 
-    // Le site est ouvert (visible ou réduit) : il notifie lui-même (toast ou Web Push)
-    if (siteOpen) return;
+    // Un onglet du site est affiché à l'écran : il montre déjà son toast.
+    // Sinon (site fermé, réduit ou dans un autre onglet), c'est l'appli qui notifie.
+    if (siteVisible) return;
 
     showNow(entry);
 }
@@ -550,7 +551,7 @@ async function logout({ revoke = true, message = null } = {}) {
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
-    siteOpen = false;
+    siteVisible = false;
 
     await store.delete("token");
     await store.delete("user");
@@ -572,9 +573,9 @@ async function showConnected(user) {
     }
 }
 
-function setSiteOpen(open) {
-    siteOpen = open === true;
-    els.siteOpenHint.classList.toggle("hidden", !siteOpen);
+function setSiteVisible(visible) {
+    siteVisible = visible === true;
+    els.siteOpenHint.classList.toggle("hidden", !siteVisible);
 }
 
 /* ================= Socket.IO ================= */
@@ -596,7 +597,7 @@ function connect(token) {
 
     socket.on("disconnect", async (reason) => {
         setStatus("offline");
-        setSiteOpen(false);
+        setSiteVisible(false);
 
         // Déconnexion forcée par le serveur (appareil révoqué depuis le site ?)
         if (reason === "io server disconnect") {
@@ -625,7 +626,7 @@ function connect(token) {
         }
     });
 
-    socket.on("desktop.siteState", ({ open }) => setSiteOpen(open));
+    socket.on("desktop.siteState", ({ visible }) => setSiteVisible(visible));
 
     socket.on("me.notification", handleNotification);
 }
