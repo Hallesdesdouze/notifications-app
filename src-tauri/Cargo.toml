@@ -1,6 +1,6 @@
 [package]
 name = "hdd-notifier"
-version = "0.3.1"
+version = "0.3.2"
 description = "Notifications de bureau Halles des Douze"
 edition = "2021"
 
@@ -12,7 +12,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+# macos-private-api : fenêtre transparente de l'overlay sur macOS (va avec "macOSPrivateApi" dans tauri.conf.json)
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-http = "2"
 tauri-plugin-notification = "2"

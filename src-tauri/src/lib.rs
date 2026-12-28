@@ -327,6 +327,10 @@ pub fn run() {
             overlay_layout
         ])
         .setup(|app| {
+            /* ----- macOS : appli de la barre des menus, sans icône dans le Dock ----- */
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
             /* ----- Menu de l'icône ----- */
             let open = MenuItem::with_id(app, "open", "Ouvrir", true, None::<&str>)?;
             let mute = CheckMenuItem::with_id(app, "mute", "Couper le son", true, false, None::<&str>)?;

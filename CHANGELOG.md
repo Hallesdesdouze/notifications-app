@@ -6,6 +6,15 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 
 ---
 
+## [0.3.2] - 2026-12-28
+
+### Ajouté
+
+- **Versions macOS et Linux** de l'application, publiées avec chaque release : un `.dmg` universel pour les Mac (Apple Silicon et Intel), un `.AppImage` et un `.deb` pour Linux. Les mises à jour automatiques fonctionnent sur les trois systèmes.
+- Sur macOS, l'application vit dans la barre des menus, sans icône dans le Dock, et l'overlay s'affiche sur tous les bureaux.
+
+---
+
 ## [0.3.1] - 2026-12-28
 
 ### Modifié
@@ -125,6 +134,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 - Installeur Windows (NSIS) compilé par GitHub Actions, avec empreintes SHA-256 et attestation de provenance.
 - Message « Impossible de joindre le serveur » pendant la liaison si le site ne répond pas, au lieu d'une attente sans fin.
 
+[0.3.2]: ../../compare/v0.3.1...v0.3.2
 [0.3.1]: ../../compare/v0.3.0...v0.3.1
 [0.3.0]: ../../compare/v0.2.2...v0.3.0
 [0.2.2]: ../../compare/v0.2.1...v0.2.2
