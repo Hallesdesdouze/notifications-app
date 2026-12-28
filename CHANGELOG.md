@@ -6,6 +6,18 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 
 ---
 
+## [0.3.1] - 2026-12-28
+
+### Modifié
+
+- **L'application notifie toujours lorsqu'elle est lancée**, même si un onglet du site est affiché à l'écran. Elle ne reste plus silencieuse dans ce cas.
+
+### Supprimé
+
+- Le message « Le site est affiché à l'écran : il vous notifie lui-même », devenu inutile.
+
+---
+
 ## [0.3.0] - 2026-12-26
 
 ### Ajouté
@@ -113,6 +125,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 - Installeur Windows (NSIS) compilé par GitHub Actions, avec empreintes SHA-256 et attestation de provenance.
 - Message « Impossible de joindre le serveur » pendant la liaison si le site ne répond pas, au lieu d'une attente sans fin.
 
+[0.3.1]: ../../compare/v0.3.0...v0.3.1
 [0.3.0]: ../../compare/v0.2.2...v0.3.0
 [0.2.2]: ../../compare/v0.2.1...v0.2.2
 [0.2.1]: ../../compare/v0.2.0...v0.2.1

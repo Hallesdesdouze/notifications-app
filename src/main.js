@@ -102,7 +102,6 @@ const els = {
     userName: $("user-name"),
     statusDot: $("status-dot"),
     statusText: $("status-text"),
-    siteOpenHint: $("site-open-hint"),
     autostart: $("opt-autostart"),
     btnTest: $("btn-test"),
     btnLogout: $("btn-logout"),
@@ -128,7 +127,6 @@ let store = null;
 let prefs = structuredClone(DEFAULT_PREFS);
 let socket = null;
 let pollTimer = null;
-let siteVisible = false; // un onglet du site est affiché à l'écran : son toast suffit
 let historyItems = [];
 let customSoundUrl = null;
 let lastSoundAt = 0;
@@ -727,10 +725,7 @@ function handleNotification(payload) {
     invoke("history_add", { entry }).catch((err) => console.error("history_add", err));
     renderHistory();
 
-    // Un onglet du site est affiché à l'écran : il montre déjà son toast.
-    // Sinon (site fermé, réduit ou dans un autre onglet), c'est l'appli qui notifie.
-    if (siteVisible) return;
-
+    // L'appli lancée notifie toujours, même si le site est affiché à l'écran
     showNow(entry);
 }
 
@@ -861,7 +856,6 @@ async function logout({ revoke = true, message = null } = {}) {
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
-    siteVisible = false;
 
     await store.delete("token");
     await store.delete("user");
@@ -900,11 +894,6 @@ function setBanner(banner) {
     els.banner.src = src;
 }
 
-function setSiteVisible(visible) {
-    siteVisible = visible === true;
-    els.siteOpenHint.classList.toggle("hidden", !siteVisible);
-}
-
 /* ================= Socket.IO ================= */
 
 function connect(token) {
@@ -924,7 +913,6 @@ function connect(token) {
 
     socket.on("disconnect", async (reason) => {
         setStatus("offline");
-        setSiteVisible(false);
 
         // Déconnexion forcée par le serveur (appareil révoqué depuis le site ?)
         if (reason === "io server disconnect") {
@@ -953,7 +941,6 @@ function connect(token) {
         }
     });
 
-    socket.on("desktop.siteState", ({ visible }) => setSiteVisible(visible));
 
     socket.on("me.notification", handleNotification);
 }
