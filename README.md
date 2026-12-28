@@ -1,9 +1,12 @@
 # Halles des Douze : notifications de bureau
 
+![Aperçu de l'application de bureau Halles des Douze](docs/screenshot.png)
+
 Application légère pour **Windows, macOS et Linux** qui affiche les notifications de [Halles des Douze](https://halles-des-douze.fr) **même quand le navigateur est fermé**.
 
 Elle se place dans la zone de notification, à côté de l'horloge (dans la barre des menus sur Mac), et affiche une notification dès qu'un événement vous concerne : nouvelle commande, message, etc.
 
+> [!NOTE]
 > Le code source est public pour que chacun puisse vérifier ce que fait l'application. Elle ne contient aucune publicité ni aucun traceur, et ne collecte rien d'autre que ce qui est décrit ci-dessous.
 
 ---
@@ -17,7 +20,6 @@ Elle se place dans la zone de notification, à côté de l'horloge (dans la barr
 - [Fonctionnement](#fonctionnement)
 - [Données et confidentialité](#données-et-confidentialité)
 - [Compiler depuis les sources](#compiler-depuis-les-sources)
-- [Publier une version](#publier-une-version)
 - [Licence](#licence)
 
 ---
@@ -36,7 +38,8 @@ Pour éviter les doublons, **elle remplace les notifications du site tant qu'ell
 | L'application est fermée, le site est affiché à l'écran | Le site (message dans la page) |
 | L'application est fermée, le site est réduit ou fermé | Le navigateur (Web Push) |
 
-Cela vaut pour tous vos appareils : tant que l'application est ouverte, votre téléphone ne reçoit pas non plus de notification du site. Le webhook Discord (membres premium) est envoyé dans tous les cas.
+> [!IMPORTANT]
+> Cela vaut pour tous vos appareils : tant que l'application est ouverte, **votre téléphone ne reçoit pas non plus de notification du site**. Le webhook Discord (membres premium) est envoyé dans tous les cas.
 
 ---
 
@@ -49,6 +52,7 @@ Cela vaut pour tous vos appareils : tant que l'application est ouverte, votre t�
 - **Historique des 10 derniers jours**, groupé par jour, avec lien vers le site pour chaque notification.
 - **Quatre cartes au maximum** à l'écran : en cas de rafale, la plus ancienne laisse sa place. Toutes restent dans l'historique.
 
+> [!WARNING]
 > **Jeux en plein écran** : la notification personnalisée s'affiche par-dessus les jeux en mode *fenêtré sans bordure* (« plein écran fenêtré »), mais pas en plein écran *exclusif*. Dans ce dernier cas, seul le son est entendu. Choisissez le mode fenêtré sans bordure dans les options du jeu si vous voulez voir les notifications.
 
 ---
@@ -57,7 +61,8 @@ Cela vaut pour tous vos appareils : tant que l'application est ouverte, votre t�
 
 Téléchargez le fichier de votre système depuis la page [Releases](../../releases/latest).
 
-L'application n'est pas signée par un certificat payant : Windows et macOS affichent donc un avertissement au premier lancement. Si vous voulez d'abord vous assurer que le fichier est authentique, voyez [Vérifier l'installeur](#vérifier-linstalleur).
+> [!WARNING]
+> L'application n'est pas signée par un certificat payant : Windows et macOS affichent donc un avertissement au premier lancement. Si vous voulez d'abord vous assurer que le fichier est authentique, voyez [Vérifier l'installeur](#vérifier-linstalleur).
 
 **Windows** (10 ou 11, 64 bits)
 
@@ -68,10 +73,12 @@ L'application n'est pas signée par un certificat payant : Windows et macOS affi
 
 1. Ouvrez le fichier `.dmg` et glissez l'application dans **Applications**.
 2. Au premier lancement, ouvrez **Réglages Système → Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
-3. Si macOS indique que l'application est « endommagée », lancez dans le Terminal :
-   ```
-   xattr -cr "/Applications/Halles des Douze - Notifications.app"
-   ```
+
+> [!TIP]
+> Si macOS indique que l'application est « endommagée », lancez dans le Terminal :
+> ```
+> xattr -cr "/Applications/Halles des Douze - Notifications.app"
+> ```
 
 **Linux**
 
@@ -86,7 +93,9 @@ C'est terminé. Activez le lancement au démarrage si vous voulez qu'elle démar
 
 **Utilisation au quotidien**
 
-- **Fermer la fenêtre** avec la croix la cache seulement : l'application continue de fonctionner dans la zone de notification.
+> [!NOTE]
+> **Fermer la fenêtre** avec la croix la cache seulement : l'application continue de fonctionner dans la zone de notification.
+
 - **Pour la quitter**, ouvrez le menu de son icône (clic droit sous Windows), puis **Quitter**.
 - **Pour la désinstaller** : Paramètres → Applications sous Windows, mise à la corbeille depuis Applications sur Mac, gestionnaire de paquets ou suppression du fichier `.AppImage` sous Linux.
 
@@ -124,14 +133,16 @@ Si la vérification réussit, le fichier n'a pas été modifié et provient bien
 
 ### Connexion du compte
 
-L'application ne vous demande **jamais votre mot de passe** et n'a jamais accès à votre session sur le site.
+> [!NOTE]
+> L'application ne vous demande **jamais votre mot de passe** et n'a jamais accès à votre session sur le site.
 
 1. L'application génère un **jeton aléatoire** sur votre ordinateur.
 2. Elle ouvre une page du site avec **l'empreinte SHA-256** de ce jeton. Le site ne voit jamais le jeton lui-même.
 3. Vous confirmez sur le site que le code affiché est le même. Le site associe alors cette empreinte à votre compte.
 4. L'application utilise ensuite son jeton pour se connecter et recevoir vos notifications.
 
-Le code de vérification protège contre l'hameçonnage : il empêche qu'on vous fasse autoriser l'application de quelqu'un d'autre.
+> [!CAUTION]
+> Le code de vérification protège contre l'hameçonnage : il empêche qu'on vous fasse autoriser l'application de quelqu'un d'autre. **N'autorisez un appareil que si vous avez lancé la connexion vous-même** et que le code est identique dans les deux fenêtres.
 
 Vous pouvez déconnecter un appareil à tout moment, depuis l'application (**Déconnecter cet appareil**) ou depuis vos paramètres sur le site. Le jeton est alors révoqué et la connexion coupée immédiatement.
 
@@ -140,7 +151,9 @@ Vous pouvez déconnecter un appareil à tout moment, depuis l'application (**Dé
 L'application maintient une connexion WebSocket (Socket.IO) avec le serveur du site et écoute les notifications qui vous sont destinées.
 
 - **Historique** : chaque notification reçue est enregistrée **sur votre ordinateur uniquement** pendant 10 jours. Le serveur, lui, ne conserve rien.
-- **Ordinateur éteint ou application fermée** : les notifications envoyées pendant ce temps ne sont ni affichées ni ajoutées à l'historique. Rien n'est stocké en attente.
+
+> [!NOTE]
+> **Ordinateur éteint ou application fermée** : les notifications envoyées pendant ce temps ne sont ni affichées ni ajoutées à l'historique. Rien n'est stocké en attente.
 
 ---
 
@@ -172,7 +185,8 @@ Dans le même dossier :
 - elle ne communique qu'avec `halles-des-douze.fr` ;
 - elle ne contient ni publicité ni traceur.
 
-L'application ne contient **aucun secret** : clé d'API, mot de passe ou clé serveur. Toute la sécurité repose sur le jeton propre à chaque appareil.
+> [!NOTE]
+> L'application ne contient **aucun secret** : clé d'API, mot de passe ou clé serveur. Toute la sécurité repose sur le jeton propre à chaque appareil.
 
 ---
 
@@ -210,7 +224,10 @@ VITE_SOCKET_PATH=/socket.io
 npm run tauri dev
 ```
 
-La première compilation prend plusieurs minutes, les suivantes quelques secondes. En mode développement, les notifications Windows s'affichent sous le nom « PowerShell » : c'est normal, la version installée affiche le vrai nom de l'application.
+La première compilation prend plusieurs minutes, les suivantes quelques secondes.
+
+> [!NOTE]
+> En mode développement, les notifications Windows s'affichent sous le nom « PowerShell » : c'est normal, la version installée affiche le vrai nom de l'application.
 
 ### Créer l'installeur
 
@@ -218,7 +235,10 @@ La première compilation prend plusieurs minutes, les suivantes quelques seconde
 npm run tauri build
 ```
 
-L'installeur est généré dans `src-tauri/target/release/bundle/`. Par défaut, seul celui de Windows est configuré ; ajoutez `-- --bundles app,dmg` sur Mac ou `-- --bundles deb,appimage` sous Linux.
+L'installeur est généré dans `src-tauri/target/release/bundle/`.
+
+> [!TIP]
+> Par défaut, seul l'installeur Windows est configuré : ajoutez `-- --bundles app,dmg` sur Mac ou `-- --bundles deb,appimage` sous Linux.
 
 ### Structure du projet
 
@@ -240,21 +260,6 @@ L'installeur est généré dans `src-tauri/target/release/bundle/`. Par défaut,
 ```
 
 Construit avec [Tauri 2](https://tauri.app) : l'application pèse quelques mégaoctets, contre plus de 100 Mo pour une application Electron.
-
----
-
-## Publier une version
-
-1. Mettez à jour `"version"` dans `src-tauri/tauri.conf.json` (par exemple `0.2.2`).
-2. Commitez, créez le tag correspondant et poussez :
-   ```
-   git tag v0.2.2
-   git push origin main --tags
-   ```
-3. GitHub Actions compile les installeurs des trois systèmes, génère l'attestation de provenance et les empreintes SHA-256, puis crée une **release en brouillon**.
-4. Vérifiez la release dans l'onglet *Releases*, puis publiez-la.
-
-Le workflow refuse de compiler si le tag ne correspond pas à la version de `tauri.conf.json`.
 
 ---
 
