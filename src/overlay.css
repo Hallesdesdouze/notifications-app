@@ -1,4 +1,4 @@
-/* Overlay des notifications : même thème que l'appli et le site (slate sombre + lime, Poppins) */
+/* Overlay des notifications : même thème que l'appli et le site (slate sombre, dégradé Crépuscule, Poppins) */
 
 html,
 body {
@@ -28,7 +28,7 @@ body {
     border: none;
     border-radius: 12px;
     background:
-        linear-gradient(135deg, color-mix(in srgb, var(--accent, #9ae600) 14%, transparent), transparent 55%),
+        linear-gradient(135deg, color-mix(in srgb, var(--accent, #f88fc1) 14%, transparent), transparent 55%),
         rgba(15, 23, 43, 0.97);
     color: #f1f5f9;
     overflow: hidden;
@@ -51,12 +51,12 @@ body[data-corner$="left"] .card.leaving {
 
 .card:hover {
     background:
-        linear-gradient(135deg, color-mix(in srgb, var(--accent, #9ae600) 20%, transparent), transparent 55%),
+        linear-gradient(135deg, color-mix(in srgb, var(--accent, #f88fc1) 20%, transparent), transparent 55%),
         rgba(29, 41, 61, 0.98);
 }
 
 /* Couleur d'accent par type : halo, titre et barre de progression */
-.card.type-success { --accent: #9ae600; }
+.card.type-success { --accent: #00d492; }
 .card.type-info    { --accent: #00bcff; }
 .card.type-warning { --accent: #ffb900; }
 .card.type-error   { --accent: #ff6467; }
@@ -82,7 +82,7 @@ body[data-corner$="left"] .card.leaving {
 
 .title {
     margin-bottom: 2px;
-    color: var(--accent, #9ae600);
+    color: var(--accent, #f88fc1);
     font-size: 12px;
     font-weight: 600;
 }
@@ -125,7 +125,7 @@ body[data-corner$="left"] .card.leaving {
     right: 0;
     bottom: 0;
     height: 3px;
-    background: var(--accent, #9ae600);
+    background: var(--accent, #f88fc1);
     opacity: 0.8;
     transform-origin: left;
     animation: progress var(--duration, 6s) linear forwards;

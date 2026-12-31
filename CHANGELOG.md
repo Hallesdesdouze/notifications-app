@@ -6,6 +6,20 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 
 ---
 
+## [0.4.0] - 2026-12-31
+
+### Ajouté
+
+- **Thème sombre**, avec un sélecteur dans la barre du haut : clair, sombre, ou celui de Windows et macOS (suivi en direct).
+
+### Modifié
+
+- **Nouvelles couleurs**, celles du site : le vert laisse la place au dégradé « Crépuscule » (pêche, rose, mauve) sur les boutons, les choix actifs, les interrupteurs, le logo et les chiffres du profil. Le vert reste réservé à ce qui est positif : en ligne, notification validée.
+- Nouvelle icône de l'application, aux couleurs du dégradé.
+- L'overlay suit les mêmes couleurs.
+
+---
+
 ## [0.3.2] - 2026-12-28
 
 ### Ajouté
@@ -134,6 +148,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 - Installeur Windows (NSIS) compilé par GitHub Actions, avec empreintes SHA-256 et attestation de provenance.
 - Message « Impossible de joindre le serveur » pendant la liaison si le site ne répond pas, au lieu d'une attente sans fin.
 
+[0.4.0]: ../../compare/v0.3.2...v0.4.0
 [0.3.2]: ../../compare/v0.3.1...v0.3.2
 [0.3.1]: ../../compare/v0.3.0...v0.3.1
 [0.3.0]: ../../compare/v0.2.2...v0.3.0

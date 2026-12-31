@@ -1,8 +1,9 @@
 /* =========================================================
    Halles des Douze - Notifications
    Une seule page, dans l'esprit de halles-des-douze.fr :
-   barre du haut et colonne de gauche sombres, contenu clair
-   en cartes blanches, accents lime, police Poppins.
+   barre du haut et colonne de gauche sombres, contenu en cartes,
+   dégradé « Crépuscule » (pêche, rose, mauve), neutres slate,
+   police Poppins. Thème clair, sombre ou celui du système.
    ========================================================= */
 
 * {
@@ -12,6 +13,7 @@
 }
 
 :root {
+    /* Neutres (slate de Tailwind) */
     --slate-950: #020618;
     --slate-900: #0f172b;
     --slate-850: #16203a;
@@ -25,25 +27,135 @@
     --slate-100: #f1f5f9;
     --slate-50: #f8fafc;
 
-    --lime-100: #ecfcca;
-    --lime-300: #bbf451;
-    --lime-400: #9ae600;
-    --lime-500: #7ccf00;
-    --lime-600: #5ea500;
-    --lime-900: #35530e;
+    /* Marque : teinte unie et dégradé, mêmes valeurs que le site (theme.css) */
+    --brand-50: #fff5f9;
+    --brand-100: #ffe8f2;
+    --brand-200: #ffd2e6;
+    --brand-300: #fdb3d5;
+    --brand-400: #f88fc1;
+    --brand-500: #ea65a7;
+    --brand-600: #cd408a;
+    --brand-700: #a62e70;
+    --brand-stop-1: #ffbf7f;
+    --brand-stop-2: #ff8e94;
+    --brand-stop-3: #d489e5;
+    --brand-gradient-400: linear-gradient(115deg, var(--brand-stop-1), var(--brand-stop-2), var(--brand-stop-3));
+    --brand-gradient-500: linear-gradient(115deg, #f99549, #f05a77, #b05ad3);
 
+    /* Texte foncé posé sur le dégradé, identique dans les deux thèmes */
+    --ink: #0c1323;
+    /* Lueur en bas à gauche de la barre du haut */
+    --glow: #3d4d6b;
+
+    /* États : le vert est réservé au positif (en ligne, validé) */
+    --emerald-400: #00d492;
+    --emerald-500: #00bc7d;
     --sky-400: #00bcff;
     --amber-400: #ffb900;
+    --orange-400: #ff8904;
     --red-400: #ff6467;
     --red-500: #fb2c36;
-    --orange-400: #ff8904;
+
+    /* ----- Thème clair ----- */
+    --page: var(--slate-100);
+    --surface: #fff;
+    --border: var(--slate-200);
+    --border-strong: var(--slate-300);
+    --text-strong: var(--slate-900);
+    --text: var(--slate-600);
+    --text-soft: var(--slate-500);
+    --text-faint: var(--slate-400);
+    --hover-strong: var(--slate-100);
+    --switch-off: var(--slate-300);
+    --control: var(--surface);
+    --control-hover: var(--slate-50);
+    --control-border: var(--slate-200);
+    --code-bg: var(--slate-100);
+
+    --brand-bg: var(--brand-50);
+    --brand-tile: var(--brand-100);
+    --brand-text: var(--brand-600);
+    --brand-border: var(--brand-400);
+
+    --feed-bg: var(--slate-900);
+    --feed-hover: var(--slate-850);
+    --feed-day: var(--slate-950);
+    --feed-line: var(--slate-800);
+
+    --error-bg: #fef2f2;
+    --error-border: #ffc9c9;
+    --error-text: var(--red-500);
+    --hint-bg: #fffbeb;
+    --hint-border: #fee685;
+    --hint-text: #bb4d00;
+
+    --tag-added-bg: #d0fae5;
+    --tag-added-text: #007a55;
+    --tag-changed-bg: #dff2fe;
+    --tag-changed-text: #0069a8;
+    --tag-fixed-bg: #fef3c6;
+    --tag-fixed-text: #bb4d00;
+    --tag-removed-bg: #ffe2e2;
+    --tag-removed-text: #c10007;
+
+    --card-shadow: 0 1px 2px rgba(15, 23, 43, 0.05), 0 8px 20px -14px rgba(15, 23, 43, 0.25);
 
     --radius: 8.4px;
 
+    color-scheme: light;
     font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
     font-size: 12px;
-    color: var(--slate-600);
-    background: var(--slate-50);
+    color: var(--text);
+    background: var(--page);
+}
+
+/* ----- Thème sombre : chaque usage a sa propre valeur, comme sur le site ----- */
+:root.dark {
+    --page: #101827;
+    --surface: #192233;
+    --border: #232d3e;
+    --border-strong: #475367;
+    --text-strong: #f3f5f8;
+    --text: #bdc8d7;
+    --text-soft: #a4b2c6;
+    --text-faint: #8796ab;
+    --hover-strong: #293445;
+    --switch-off: #374255;
+    --control: #2c3749;
+    --control-hover: #3a475b;
+    --control-border: #364255;
+    --code-bg: #111929;
+
+    --brand-bg: color-mix(in oklab, var(--brand-500) 11%, var(--surface));
+    --brand-tile: color-mix(in oklab, var(--brand-500) 19%, var(--surface));
+    --brand-text: var(--brand-400);
+    --brand-border: color-mix(in oklab, var(--brand-500) 60%, var(--surface));
+
+    /* Colonne de gauche plus foncée que la page, pour s'en détacher */
+    --feed-bg: #0a1121;
+    --feed-hover: #141d30;
+    --feed-day: var(--slate-950);
+    --feed-line: #1a2336;
+
+    --error-bg: color-mix(in oklab, var(--red-500) 11%, var(--surface));
+    --error-border: color-mix(in oklab, var(--red-500) 30%, var(--surface));
+    --error-text: #ffa2a2;
+    --hint-bg: color-mix(in oklab, var(--amber-400) 10%, var(--surface));
+    --hint-border: color-mix(in oklab, var(--amber-400) 26%, var(--surface));
+    --hint-text: #ffd230;
+
+    --tag-added-bg: color-mix(in oklab, var(--emerald-500) 19%, var(--surface));
+    --tag-added-text: #5ee9b5;
+    --tag-changed-bg: color-mix(in oklab, var(--sky-400) 19%, var(--surface));
+    --tag-changed-text: #74d4ff;
+    --tag-fixed-bg: color-mix(in oklab, var(--amber-400) 19%, var(--surface));
+    --tag-fixed-text: #ffd230;
+    --tag-removed-bg: color-mix(in oklab, var(--red-500) 19%, var(--surface));
+    --tag-removed-text: #ffa2a2;
+
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    color-scheme: dark;
 }
 
 body {
@@ -65,10 +177,10 @@ svg {
     stroke-linejoin: round;
 }
 
-/* Barre de défilement fine et verte */
+/* Barre de défilement fine, couleur de la marque */
 * {
     scrollbar-width: thin;
-    scrollbar-color: var(--lime-500) transparent;
+    scrollbar-color: var(--brand-500) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -82,11 +194,11 @@ svg {
 
 ::-webkit-scrollbar-thumb {
     border-radius: 6px;
-    background: var(--lime-500);
+    background: var(--brand-500);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--lime-400);
+    background: var(--brand-400);
 }
 
 .hidden {
@@ -94,13 +206,13 @@ svg {
 }
 
 .label {
-    color: var(--slate-400);
+    color: var(--text-faint);
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
 
-/* ================= Barre du haut ================= */
+/* ================= Barre du haut (sombre dans les deux thèmes) ================= */
 
 .topbar {
     display: flex;
@@ -108,7 +220,8 @@ svg {
     gap: 12px;
     height: 64px;
     padding: 0 16px;
-    background: var(--slate-900);
+    background-color: var(--slate-800);
+    background-image: linear-gradient(25deg, var(--glow) 0%, var(--slate-900) 15%);
     flex: none;
 }
 
@@ -122,8 +235,8 @@ svg {
 .topbar-chip {
     padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(154, 230, 0, 0.12);
-    color: var(--lime-400);
+    background: rgba(234, 101, 167, 0.12);
+    color: var(--brand-400);
     font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
@@ -156,6 +269,54 @@ svg {
     border-color: var(--slate-500);
 }
 
+.icon-btn.muted-on {
+    border-color: rgba(255, 100, 103, 0.45);
+    background: rgba(255, 100, 103, 0.15);
+    color: var(--red-400);
+}
+
+/* Choix du thème : clair, sombre, système (comme le pied de page du site) */
+.theme-choice {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: var(--radius);
+    background: rgba(29, 41, 61, 0.6);
+}
+
+.theme-btn {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--slate-300);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.theme-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.theme-btn:hover {
+    background: rgba(49, 65, 88, 0.6);
+    color: #fff;
+}
+
+.theme-btn[aria-checked="true"] {
+    background-image: var(--brand-gradient-400);
+    color: var(--ink);
+}
+
+.theme-btn:focus-visible {
+    outline: 2px solid var(--brand-400);
+    outline-offset: 1px;
+}
+
 .logout-btn {
     display: inline-flex;
     align-items: center;
@@ -181,12 +342,6 @@ svg {
 .logout-btn:hover {
     border-color: rgba(255, 100, 103, 0.6);
     background: rgba(255, 100, 103, 0.2);
-}
-
-.icon-btn.muted-on {
-    border-color: rgba(255, 100, 103, 0.45);
-    background: rgba(255, 100, 103, 0.15);
-    color: var(--red-400);
 }
 
 /* ================= Écrans ================= */
@@ -219,14 +374,14 @@ svg {
 }
 
 .auth-kicker {
-    color: var(--lime-300);
+    color: var(--brand-300);
     font-size: 15px;
     font-weight: 600;
 }
 
 .auth-title {
     margin-top: -10px;
-    background: linear-gradient(180deg, var(--lime-300), var(--lime-500));
+    background-image: var(--brand-gradient-400);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -243,7 +398,7 @@ svg {
 }
 
 .auth-text b {
-    color: var(--lime-300);
+    color: var(--brand-300);
     font-weight: 600;
 }
 
@@ -268,17 +423,17 @@ svg {
 }
 
 .auth-chips b {
-    color: var(--lime-400);
+    color: var(--brand-400);
     font-weight: 600;
 }
 
 .code {
     width: 100%;
     padding: 16px;
-    border: 1px solid rgba(154, 230, 0, 0.25);
+    border: 1px solid rgba(248, 143, 193, 0.3);
     border-radius: var(--radius);
     background: rgba(2, 6, 24, 0.7);
-    color: var(--lime-300);
+    color: var(--brand-300);
     font-family: Consolas, "Cascadia Mono", monospace;
     font-size: 28px;
     font-weight: 700;
@@ -336,14 +491,24 @@ svg {
     font-size: 11px;
 }
 
+/* Bouton principal : dégradé de la marque, texte foncé */
 .btn.primary {
-    background: var(--lime-400);
-    color: var(--lime-900);
+    background-image: var(--brand-gradient-400);
+    background-origin: border-box;
+    color: var(--ink);
     font-weight: 600;
 }
 
 .btn.primary:hover {
-    background: var(--lime-300);
+    background-image: var(--brand-gradient-500);
+}
+
+/* Inactif en sombre : gris franc, un dégradé à moitié transparent devient boueux sur un fond foncé */
+.dark .btn.primary:disabled {
+    background-image: none;
+    background-color: var(--hover-strong);
+    color: var(--text-soft);
+    opacity: 1;
 }
 
 .btn.dark {
@@ -365,41 +530,50 @@ svg {
     color: #fff;
 }
 
+/* Bouton neutre : contour en clair, en relief sur la carte en sombre */
 .btn.light {
-    border-color: var(--slate-200);
-    background: #fff;
-    color: var(--slate-600);
+    border-color: var(--control-border);
+    background: var(--control);
+    color: var(--text);
 }
 
 .btn.light:hover {
-    border-color: var(--slate-300);
-    background: var(--slate-50);
+    border-color: var(--border-strong);
+    background: var(--control-hover);
+    color: var(--text-strong);
 }
 
 .btn.danger-light {
-    color: var(--red-500);
+    color: var(--error-text);
 }
 
 .btn.danger-light:hover {
-    background: #fef2f2;
+    background: var(--error-bg);
 }
 
 .error {
     width: 100%;
     padding: 9px 12px;
-    border: 1px solid #ffc9c9;
+    border: 1px solid var(--error-border);
     border-radius: var(--radius);
-    background: #fef2f2;
-    color: var(--red-500);
+    background: var(--error-bg);
+    color: var(--error-text);
     font-size: 11px;
+}
+
+/* Sur les écrans de connexion (fond photo sombre), l'erreur garde un rendu sombre */
+.screen-auth .error {
+    border-color: rgba(255, 100, 103, 0.35);
+    background: rgba(255, 100, 103, 0.15);
+    color: #ffa2a2;
 }
 
 .hint {
     padding: 10px 12px;
-    border: 1px solid #fee685;
+    border: 1px solid var(--hint-border);
     border-radius: var(--radius);
-    background: #fffbeb;
-    color: #bb4d00;
+    background: var(--hint-bg);
+    color: var(--hint-text);
     font-size: 11px;
     line-height: 1.45;
 }
@@ -417,8 +591,8 @@ svg {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    background: var(--slate-900);
-    border-top: 1px solid var(--slate-800);
+    background: var(--feed-bg);
+    border-top: 1px solid var(--feed-line);
 }
 
 .feed-head {
@@ -435,20 +609,21 @@ svg {
     font-weight: 700;
 }
 
+/* Point « en direct » : vert, comme le symbole en ligne du site */
 .feed-live-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--lime-400);
-    box-shadow: 0 0 0 3px rgba(154, 230, 0, 0.2);
+    background: var(--emerald-400);
+    box-shadow: 0 0 0 3px rgba(0, 212, 146, 0.2);
 }
 
 .feed-live {
     margin-left: auto;
     padding: 1px 6px;
     border-radius: 4px;
-    background: rgba(154, 230, 0, 0.15);
-    color: var(--lime-400);
+    background: rgba(234, 101, 167, 0.15);
+    color: var(--brand-400);
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -476,8 +651,8 @@ svg {
     display: flex;
     justify-content: space-between;
     padding: 5px 12px;
-    background: var(--slate-950);
-    color: var(--lime-400);
+    background: var(--feed-day);
+    color: var(--brand-400);
     font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
@@ -493,7 +668,7 @@ svg {
     align-items: flex-start;
     gap: 10px;
     padding: 10px 12px;
-    border-bottom: 1px solid var(--slate-800);
+    border-bottom: 1px solid var(--feed-line);
     border-left: 3px solid transparent;
     transition: background 0.15s, border-color 0.15s;
 }
@@ -503,11 +678,11 @@ svg {
 }
 
 .feed-item:hover {
-    background: var(--slate-850);
+    background: var(--feed-hover);
     border-left-color: var(--accent);
 }
 
-.feed-item.type-success { --accent: var(--lime-400); }
+.feed-item.type-success { --accent: var(--emerald-400); }
 .feed-item.type-info    { --accent: var(--sky-400); }
 .feed-item.type-warning { --accent: var(--amber-400); }
 .feed-item.type-error   { --accent: var(--red-400); }
@@ -573,7 +748,7 @@ svg {
     justify-content: space-between;
     gap: 8px;
     padding: 8px 12px;
-    border-top: 1px solid var(--slate-800);
+    border-top: 1px solid var(--feed-line);
     color: var(--slate-500);
     font-size: 10px;
 }
@@ -611,8 +786,8 @@ svg {
 
 /* Bandeau profil, comme la page profil du site */
 .profile {
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(15, 23, 43, 0.06);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
 }
 
 .banner {
@@ -664,7 +839,7 @@ svg {
 }
 
 .dot.online {
-    background: var(--lime-400);
+    background: var(--emerald-400);
 }
 
 .dot.offline {
@@ -690,10 +865,10 @@ svg {
     display: block;
     width: 80px;
     height: 80px;
-    border: 3px solid #fff;
+    border: 3px solid var(--surface);
     border-radius: 10px;
     object-fit: cover;
-    background: var(--slate-200);
+    background: var(--hover-strong);
 }
 
 .avatar-dot {
@@ -702,31 +877,42 @@ svg {
     bottom: -4px;
     width: 18px;
     height: 18px;
-    border: 3px solid #fff;
+    border: 3px solid var(--surface);
     border-radius: 50%;
     background: var(--slate-400);
 }
 
 .avatar-dot.online {
-    background: var(--lime-500);
+    background: var(--emerald-500);
 }
 
 .avatar-dot.offline {
     background: var(--red-400);
 }
 
-/* Barre verte avec de l'air au-dessus et en dessous, comme sur la page profil */
+/* Barre en dégradé avec de l'air au-dessus et en dessous, comme sur la page profil */
 .identity-name {
+    position: relative;
     flex: 1;
     min-width: 0;
     align-self: center;
     margin: 14px 0;
     padding: 2px 0 2px 14px;
-    border-left: 3px solid var(--lime-500);
+}
+
+.identity-name::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    border-radius: 3px;
+    background-image: linear-gradient(180deg, var(--brand-stop-1), var(--brand-stop-2), var(--brand-stop-3));
 }
 
 .user-name {
-    color: var(--slate-900);
+    color: var(--text-strong);
     font-size: 16px;
     font-weight: 700;
     line-height: 1.2;
@@ -737,30 +923,39 @@ svg {
     align-items: center;
     gap: 6px;
     margin-top: 2px;
-    color: var(--slate-600);
+    color: var(--text);
     font-size: 11px;
 }
 
 .user-role svg {
     width: 14px;
     height: 14px;
-    color: var(--lime-600);
+    color: var(--brand-text);
 }
 
-/* Séparateurs gris sur toute la hauteur du bandeau */
+/* Séparateurs sur toute la hauteur du bandeau */
 .identity-stat {
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 0 0 0 16px;
-    border-left: 1px solid var(--slate-200);
+    border-left: 1px solid var(--border);
 }
 
+/* Chiffres en dégradé, comme les grands titres du site */
 .identity-stat b {
-    color: var(--orange-400);
+    align-self: flex-start;
+    background-image: var(--brand-gradient-500);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     font-size: 18px;
     font-weight: 700;
     line-height: 1.2;
+}
+
+.dark .identity-stat b {
+    background-image: var(--brand-gradient-400);
 }
 
 .content > .hint {
@@ -808,14 +1003,16 @@ svg {
     min-width: 0;
 }
 
+/* Carte : le relief vient du contraste avec le fond de page, bordure discrète */
 .card {
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 16px;
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(15, 23, 43, 0.06), 0 1px 2px -1px rgba(15, 23, 43, 0.06);
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
 }
 
 .card-head {
@@ -824,6 +1021,7 @@ svg {
     gap: 12px;
 }
 
+/* Pastille d'icône, comme .iconTile sur le site */
 .card-icon {
     display: grid;
     place-items: center;
@@ -831,8 +1029,8 @@ svg {
     width: 44px;
     height: 44px;
     border-radius: var(--radius);
-    background: var(--lime-100);
-    color: var(--lime-600);
+    background: var(--brand-tile);
+    color: var(--brand-text);
 }
 
 .card-icon svg {
@@ -841,7 +1039,7 @@ svg {
 }
 
 .card h2 {
-    color: var(--slate-900);
+    color: var(--text-strong);
     font-size: 13px;
     font-weight: 600;
     line-height: 1.25;
@@ -870,7 +1068,7 @@ svg {
     flex-direction: column;
     gap: 2px;
     padding: 10px 12px;
-    border: 2px solid var(--slate-200);
+    border: 2px solid var(--border);
     border-radius: var(--radius);
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
@@ -883,12 +1081,12 @@ svg {
 }
 
 .option:hover {
-    border-color: var(--slate-300);
+    border-color: var(--border-strong);
 }
 
 .option:has(input:checked) {
-    border-color: var(--lime-500);
-    background: #f7fee7;
+    border-color: var(--brand-border);
+    background: var(--brand-bg);
 }
 
 .option:has(input:disabled) {
@@ -897,17 +1095,17 @@ svg {
 }
 
 .option-title {
-    color: var(--slate-900);
+    color: var(--text-strong);
     font-size: 12px;
     font-weight: 600;
 }
 
 .option:has(input:checked) .option-title {
-    color: var(--lime-600);
+    color: var(--brand-text);
 }
 
 .option-desc {
-    color: var(--slate-500);
+    color: var(--text-soft);
     font-size: 11px;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -918,7 +1116,7 @@ svg {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: var(--slate-600);
+    color: var(--text);
     font-size: 12px;
     cursor: pointer;
 }
@@ -935,7 +1133,7 @@ svg {
     width: 38px;
     height: 22px;
     border-radius: 999px;
-    background: var(--slate-300);
+    background: var(--switch-off);
     transition: background 0.15s;
 }
 
@@ -953,7 +1151,7 @@ svg {
 }
 
 .switch input:checked + .switch-track {
-    background: var(--lime-500);
+    background-image: var(--brand-gradient-400);
 }
 
 .switch input:checked + .switch-track::after {
@@ -961,7 +1159,7 @@ svg {
 }
 
 .switch input:focus-visible + .switch-track {
-    outline: 2px solid var(--lime-400);
+    outline: 2px solid var(--brand-400);
     outline-offset: 2px;
 }
 
@@ -992,6 +1190,15 @@ svg {
     background: var(--slate-800);
 }
 
+/* En sombre, l'écran est plus foncé que la carte pour rester lisible */
+.dark .screen-preview {
+    border-color: var(--slate-950);
+}
+
+.dark .screen-preview::after {
+    background: var(--slate-950);
+}
+
 .corner-btn {
     position: absolute;
     width: 38%;
@@ -1004,13 +1211,13 @@ svg {
 }
 
 .corner-btn:hover {
-    border-color: var(--lime-300);
+    border-color: var(--brand-300);
 }
 
 .corner-btn.active {
-    border: 2px solid var(--lime-300);
-    background: var(--lime-400);
-    box-shadow: 0 0 16px rgba(154, 230, 0, 0.55);
+    border: none;
+    background-image: var(--brand-gradient-400);
+    box-shadow: 0 0 16px rgba(234, 101, 167, 0.6);
 }
 
 .corner-btn[data-corner="top-left"] { top: 7%; left: 5%; }
@@ -1027,12 +1234,12 @@ svg {
 
 .volume input {
     flex: 1;
-    accent-color: var(--lime-500);
+    accent-color: var(--brand-500);
 }
 
 .volume-value {
     width: 42px;
-    color: var(--lime-600);
+    color: var(--brand-text);
     font-weight: 600;
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -1056,11 +1263,11 @@ svg {
 }
 
 .version-chip:hover {
-    border-color: var(--lime-500);
-    color: var(--lime-400);
+    border-color: var(--brand-500);
+    color: var(--brand-400);
 }
 
-/* Point vert : nouveautés pas encore consultées */
+/* Point de la marque : nouveautés pas encore consultées */
 .version-chip.has-new::after {
     content: "";
     position: absolute;
@@ -1070,7 +1277,7 @@ svg {
     height: 8px;
     border: 2px solid var(--slate-900);
     border-radius: 50%;
-    background: var(--lime-400);
+    background: var(--brand-400);
 }
 
 .modal {
@@ -1097,8 +1304,9 @@ svg {
     width: 100%;
     max-width: 560px;
     max-height: 100%;
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 20px 50px -12px rgba(2, 6, 24, 0.5);
     overflow: hidden;
     animation: modal-pop 0.18s ease-out;
@@ -1109,11 +1317,11 @@ svg {
     align-items: center;
     gap: 12px;
     padding: 16px 18px;
-    border-bottom: 1px solid var(--slate-200);
+    border-bottom: 1px solid var(--border);
 }
 
 .modal-head h2 {
-    color: var(--slate-900);
+    color: var(--text-strong);
     font-size: 16px;
     font-weight: 600;
 }
@@ -1127,7 +1335,7 @@ svg {
     border: none;
     border-radius: var(--radius);
     background: transparent;
-    color: var(--slate-400);
+    color: var(--text-faint);
     cursor: pointer;
 }
 
@@ -1137,8 +1345,8 @@ svg {
 }
 
 .modal-close:hover {
-    background: var(--slate-100);
-    color: var(--slate-900);
+    background: var(--hover-strong);
+    color: var(--text-strong);
 }
 
 .modal-body {
@@ -1149,7 +1357,7 @@ svg {
 
 .cl-version {
     padding: 14px 0;
-    border-bottom: 1px solid var(--slate-200);
+    border-bottom: 1px solid var(--border);
 }
 
 .cl-version:last-child {
@@ -1172,20 +1380,24 @@ svg {
     font-weight: 700;
 }
 
+.dark .cl-tag {
+    background: var(--hover-strong);
+}
+
 .cl-version.current .cl-tag {
-    background: var(--lime-400);
-    color: var(--lime-900);
+    background-image: var(--brand-gradient-400);
+    color: var(--ink);
 }
 
 .cl-current {
-    color: var(--lime-600);
+    color: var(--brand-text);
     font-size: 11px;
     font-weight: 600;
 }
 
 .cl-date {
     margin-left: auto;
-    color: var(--slate-400);
+    color: var(--text-faint);
     font-size: 11px;
 }
 
@@ -1200,11 +1412,11 @@ svg {
     letter-spacing: 0.05em;
 }
 
-.cl-added   { background: var(--lime-100); color: var(--lime-600); }
-.cl-changed { background: #dff2fe; color: #0069a8; }
-.cl-fixed   { background: #fef3c6; color: #bb4d00; }
-.cl-removed { background: #ffe2e2; color: #c10007; }
-.cl-other   { background: var(--slate-100); color: var(--slate-600); }
+.cl-added   { background: var(--tag-added-bg); color: var(--tag-added-text); }
+.cl-changed { background: var(--tag-changed-bg); color: var(--tag-changed-text); }
+.cl-fixed   { background: var(--tag-fixed-bg); color: var(--tag-fixed-text); }
+.cl-removed { background: var(--tag-removed-bg); color: var(--tag-removed-text); }
+.cl-other   { background: var(--hover-strong); color: var(--text); }
 
 .modal-body ul {
     padding-left: 18px;
@@ -1212,31 +1424,31 @@ svg {
 
 .modal-body li {
     margin: 3px 0;
-    color: var(--slate-600);
+    color: var(--text);
     font-size: 12.5px;
     line-height: 1.5;
 }
 
 .modal-body li::marker {
-    color: var(--lime-500);
+    color: var(--brand-500);
 }
 
 .modal-body p {
     margin: 4px 0;
-    color: var(--slate-600);
+    color: var(--text);
     font-size: 12.5px;
 }
 
 .modal-body strong {
-    color: var(--slate-900);
+    color: var(--text-strong);
     font-weight: 600;
 }
 
 .modal-body code {
     padding: 1px 5px;
     border-radius: 4px;
-    background: var(--slate-100);
-    color: var(--slate-900);
+    background: var(--code-bg);
+    color: var(--text-strong);
     font-family: Consolas, "Cascadia Mono", monospace;
     font-size: 11.5px;
 }
@@ -1259,7 +1471,7 @@ svg {
     padding: 12px 14px;
     border-radius: var(--radius);
     background:
-        linear-gradient(110deg, rgba(154, 230, 0, 0.18), transparent 55%),
+        linear-gradient(110deg, rgba(234, 101, 167, 0.22), transparent 55%),
         var(--slate-900);
     color: #fff;
     animation: modal-pop 0.2s ease-out;
@@ -1272,8 +1484,8 @@ svg {
     width: 38px;
     height: 38px;
     border-radius: var(--radius);
-    background: rgba(154, 230, 0, 0.15);
-    color: var(--lime-400);
+    background: rgba(234, 101, 167, 0.15);
+    color: var(--brand-400);
 }
 
 .update-icon svg {
@@ -1295,7 +1507,7 @@ svg {
 }
 
 .update-text b span {
-    color: var(--lime-400);
+    color: var(--brand-400);
 }
 
 .update-text > span {
@@ -1317,7 +1529,7 @@ svg {
     width: 0;
     height: 100%;
     border-radius: 999px;
-    background: var(--lime-400);
+    background-image: var(--brand-gradient-400);
     transition: width 0.2s;
 }
 
@@ -1329,7 +1541,7 @@ svg {
 }
 
 .update-check-status {
-    color: var(--slate-500);
+    color: var(--text-soft);
     font-size: 11px;
 }
 

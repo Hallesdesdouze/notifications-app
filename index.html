@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Halles des Douze - Notifications</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <script>
+        // Thème appliqué avant le premier affichage (pas de flash clair au lancement en sombre)
+        (() => {
+            let theme = "system";
+            try { theme = localStorage.getItem("theme") || "system"; } catch {}
+            const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.classList.toggle("dark", dark);
+        })();
+    </script>
 </head>
 <body>
     <div id="app">
@@ -14,6 +23,17 @@
             <span class="topbar-chip">Notifications</span>
             <button id="btn-version" class="version-chip" type="button" title="Voir les nouveautés">v…</button>
             <span class="topbar-spacer"></span>
+            <div id="theme-choice" class="theme-choice" role="radiogroup" aria-label="Thème de l'application">
+                <button class="theme-btn" type="button" role="radio" data-theme="light" title="Clair" aria-label="Thème clair">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>
+                </button>
+                <button class="theme-btn" type="button" role="radio" data-theme="dark" title="Sombre" aria-label="Thème sombre">
+                    <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+                </button>
+                <button class="theme-btn" type="button" role="radio" data-theme="system" title="Système" aria-label="Thème du système">
+                    <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg>
+                </button>
+            </div>
             <button id="btn-mute" class="icon-btn" type="button" title="Couper le son"></button>
             <button id="btn-logout" class="logout-btn hidden" type="button" title="Déconnecter cet appareil">
                 <svg viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>

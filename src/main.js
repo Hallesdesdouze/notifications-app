@@ -40,6 +40,7 @@ const DEFAULT_SOUND_URL = "/sounds/notification.ogg";
 const SOUND_MIN_INTERVAL_MS = 800; // pas de rafale de sons
 
 const DEFAULT_PREFS = {
+    theme: "system",           // "light" | "dark" | "system"
     mode: "custom",            // "custom" (overlay) | "windows"
     corner: "bottom-right",    // top-left | top-right | bottom-left | bottom-right
     sound: {
@@ -110,6 +111,7 @@ const els = {
     historyCount: $("history-count"),
     btnClearHistory: $("btn-clear-history"),
 
+    themeButtons: [...document.querySelectorAll(".theme-btn")],
     modeRadios: [...document.querySelectorAll('input[name="mode"]')],
     cornerGroup: $("corner-group"),
     cornerButtons: [...document.querySelectorAll(".corner-btn")],
@@ -432,7 +434,30 @@ async function savePrefs() {
     await store.set("prefs", prefs);
 }
 
+/* ================= Thème ================= */
+
+const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+// Clair, sombre ou celui du système. Copié dans localStorage pour être appliqué avant le premier affichage (index.html).
+function applyTheme() {
+    const theme = ["light", "dark", "system"].includes(prefs.theme) ? prefs.theme : "system";
+    const dark = theme === "dark" || (theme === "system" && darkMedia.matches);
+    document.documentElement.classList.toggle("dark", dark);
+
+    els.themeButtons.forEach((btn) => {
+        btn.setAttribute("aria-checked", String(btn.dataset.theme === theme));
+    });
+
+    try {
+        localStorage.setItem("theme", theme);
+    } catch {
+        // stockage indisponible : le thème sera appliqué un peu plus tard au prochain lancement
+    }
+}
+
 function applyPrefsToUi() {
+    applyTheme();
+
     els.modeRadios.forEach((radio) => {
         radio.checked = radio.value === prefs.mode;
     });
@@ -978,6 +1003,19 @@ function bindUi() {
             els.autostart.checked = !els.autostart.checked;
         }
     };
+
+    els.themeButtons.forEach((btn) => {
+        btn.onclick = async () => {
+            prefs.theme = btn.dataset.theme;
+            applyTheme();
+            await savePrefs();
+        };
+    });
+
+    // Thème « Système » : suit le changement clair / sombre de Windows ou macOS en direct
+    darkMedia.addEventListener("change", () => {
+        if (prefs.theme === "system") applyTheme();
+    });
 
     els.modeRadios.forEach((radio) => {
         radio.onchange = async () => {
